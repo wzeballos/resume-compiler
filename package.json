@@ -1,0 +1,34 @@
+{
+  "name": "career-compiler",
+  "version": "1.0.0",
+  "description": "Professional Knowledge Platform for compiling career artifacts from a unified knowledge base",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "dev": "tsc --watch",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+    "prepare": "husky install"
+  },
+  "keywords": [
+    "career",
+    "resume",
+    "portfolio",
+    "knowledge-graph",
+    "professional",
+    "compiler"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devEngines": {
+    "node": ">=20.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
