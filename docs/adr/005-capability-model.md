@@ -1,9 +1,11 @@
 # ADR-005: Capability Model
 
 ## Status
+
 Accepted
 
 ## Context
+
 In the initial resume-focused approach, technologies were modeled as primary entities. However, through deeper analysis of hiring practices and career development patterns, it became clear that:
 
 1. Recruiters and hiring managers evaluate candidates based on **capabilities** (what they can do), not just **technologies** (what tools they've used)
@@ -12,18 +14,22 @@ In the initial resume-focused approach, technologies were modeled as primary ent
 4. Career growth is better measured by capability development than technology accumulation
 
 The initial domain model treated technologies as first-class citizens, but this made it difficult to:
+
 - Answer questions like "Where did I develop my API integration skills?"
 - Show progression in capabilities like "Technical Leadership" across different roles
 - Generate resumes that highlight relevant capabilities for specific job descriptions
 - Build interview preparation tools focused on competency-based questions
 
 ## Decision
+
 We will elevate **Capabilities** to first-class entities in the Professional Knowledge Graph, with a clear relationship model where:
 
 ### Core Principle
+
 **Capabilities are what get hired. Technologies are evidence that supports capabilities.**
 
 ### Entity Definitions
+
 - **Capability**: A transferable, demonstrable skill or competency that provides value in professional contexts
   - Examples: Backend Development, API Integration, Authentication, Technical Leadership, Cloud Deployment, Automation, Architecture, Mentoring, Problem Solving, Database Design, DevOps, Communication, Decision Making
   - Attributes: name, description, category (technical, leadership, interpersonal, etc.), proficiency levels
@@ -33,6 +39,7 @@ We will elevate **Capabilities** to first-class entities in the Professional Kno
   - Attributes: name, description, type (language, framework, platform, tool), version history
 
 ### Relationship Model
+
 Capabilities and technologies connect through explicit, typed relationships:
 
 1. **Technology SUPPORTS Capability**
@@ -61,6 +68,7 @@ Capabilities and technologies connect through explicit, typed relationships:
    - Properties: certifying body, expiration date, validation level
 
 ### Graph Structure Benefits
+
 - **Capabilities become queryable focal points**: "Show all evidence of my API Integration skills"
 - **Technology_transparency**: Changing the underlying technology doesn't lose capability evidence
 - **Transferability highlighting**: Same capability demonstrated across different contexts/companies
@@ -70,6 +78,7 @@ Capabilities and technologies connect through explicit, typed relationships:
 ## Consequences
 
 ### Benefits
+
 - ✅ **Recruiter alignment**: Matches how hiring decisions are actually made
 - ✅ **Technology agnosticism**: Core value remains valid despite tech stack changes
 - ✅ **Rich storytelling**: Enables narratives like "Developed API Integration skills from REST to GraphQL over 5 years"
@@ -79,12 +88,14 @@ Capabilities and technologies connect through explicit, typed relationships:
 - ✅ **Portfolio richness**: Show capability application across diverse projects and contexts
 
 ### Drawbacks
+
 - ❌ **Increased modeling complexity**: More entity types and relationship semantics to manage
 - ❌ **Initial effort**: Requires defining comprehensive capability taxonomy
 - ❌ **Potential over-specification**: Risk of creating too granular capability hierarchy
 - ❌ **Validation challenge**: Determining objective proficiency levels for capabilities
 
 ### Implementation Notes
+
 - Capabilities will be defined through a combination of:
   1. Predefined core capability taxonomy (extensible)
   2. User-defined custom capabilities via metadata
@@ -99,11 +110,13 @@ Capabilities and technologies connect through explicit, typed relationships:
 - Future enhancement: Machine learning could suggest capability assignments based on technology usage patterns
 
 ## Related Decisions
+
 - ADR-004: Professional Knowledge Graph (provides the graph foundation)
 - ADR-006: Query Engine (enables capability-based querying)
 - Future ADR: Capability Taxonomy Management (how capabilities are capabilities are capabilities defined/maintained)
 
 ## References
+
 - [Competency Frameworks in HR](https://www.shrm.org/resourcesandtools/tools-and-samples/toolkits/pages/competencymodels.aspx)
 - [Skills-Based Organizations](https://www.mckinsey.com/featured-insights/future-of-work/the-case-for-reinventing-hr-through-a-skills-based-approach)
 - [IBM's SkillsBuild](https://www.ibm.com/training/skillbuild)

@@ -5,6 +5,7 @@
 **Version**: 1.0.0
 
 ## Table of Contents
+
 1. [Architecture Decision Records](#architecture-decision-records)
 2. [C4 Architecture Models](#c4-architecture-models)
 3. [Project Folder Structure](#project-folder-structure)
@@ -17,10 +18,13 @@
 ### ADR 001: Layered Architecture with Manual Dependency Injection
 
 #### Status
+
 Accepted
 
 #### Context
+
 We need to establish a clean architectural foundation for the Career Compiler that follows the principles outlined in CLAUDE.md:
+
 - Clean Architecture
 - SOLID Principles
 - Dependency Inversion
@@ -31,13 +35,16 @@ We need to establish a clean architectural foundation for the Career Compiler th
 The architecture must support Version 1 (ATS Resume PDF generation) while making future artifact generators trivial to add.
 
 #### Decision
+
 We will implement a strict layered architecture with manual dependency injection (no DI container) where:
+
 - Layers have unidirectional dependencies (dependencies only flow downward)
 - Each layer owns its own interfaces, types, and errors
 - Dependencies are explicitly passed via constructors
 - The Domain layer has zero knowledge of infrastructure concerns
 
 #### Layer Structure
+
 ```
 src/
 ├── cli/                 # Entry point, wiring layer
@@ -62,6 +69,7 @@ src/
 ```
 
 #### Dependency Rules
+
 1. **CLI → Application** (CLI depends on application contracts/services)
 2. **Application → {Domain, Infrastructure Contracts}** (application uses domain model and depends on interfaces from infrastructure)
 3. **Infrastructure → Domain** (infrastructure implementations depend on domain types)
@@ -71,6 +79,7 @@ src/
 #### Consequences
 
 ##### Benefits
+
 - ✅ Complete separation of concerns
 - ✅ Domain layer is completely testable in isolation
 - ✅ Explicit dependencies make code easy to understand and trace
@@ -81,18 +90,21 @@ src/
 - ✅ Prevents "shared" folder from becoming a dumping ground
 
 ##### Drawbacks
+
 - ❌ More boilerplate for constructor injection
 - ❌ Manual wiring can be verbose (mitigated by Version 1's narrow scope)
 - ❌ Changing implementations requires updating multiple constructor calls
 
 #### Implementation Notes
-- All interfaces live in the layer that *uses* them (e.g., application/contracts/loaders/)
+
+- All interfaces live in the layer that _uses_ them (e.g., application/contracts/loaders/)
 - Implementation classes live in infrastructure layer
 - CLI layer is responsible for creating and wiring all implementations
 - Errors are domain-specific to their layer (domain/errors, application/errors)
 - Configuration is accessed through interfaces defined in inner layers
 
 #### Related Decisions
+
 - ADR 002: Compiler Component and Career Graph
 - ADR 003: Generators as Infrastructure Concerns
 
@@ -101,16 +113,21 @@ src/
 ### ADR 002: Compiler Component and Career Graph
 
 #### Status
+
 Accepted
 
 #### Context
+
 The compiler needs to transform loaded career data into a structured internal representation that can be used by all artifact generators. This addressed concerns about:
+
 - Where the compilation logic should reside
 - How to ensure generators only receive processed data (not raw markdown)
 - Making the system extensible for future artifact types
 
 #### Decision
+
 We will introduce an explicit **Compiler** component in the application layer responsible for:
+
 1. Loading career data through loader abstractions
 2. Validating the loaded data
 3. Normalizing and enriching the data
@@ -118,12 +135,14 @@ We will introduce an explicit **Compiler** component in the application layer re
 5. Exposing the Career Graph to artifact generators
 
 The Career Graph will contain:
+
 - Normalized career entities (Person, Experience, Education, Skills, etc.)
 - Relationships between entities (worked-at, used-technique, certified-in, etc.)
 - Derived properties (total experience, skill proficiency levels, etc.)
 - Metadata about the source documents
 
 #### Structure
+
 ```
 src/
 ├── application/
@@ -163,6 +182,7 @@ src/
 #### Consequences
 
 ##### Benefits
+
 - ✅ Clear separation between loading, processing, and generating
 - ✅ Generators receive only the Career Graph - no raw markdown knowledge
 - ✅ Easy to add new generators (just implement IArtifactGenerator)
@@ -172,11 +192,13 @@ src/
 - ✅ Supports parallel generation of multiple artifacts from same graph
 
 ##### Drawbacks
+
 - ❌ Slightly more complex initial implementation
 - ❌ Additional abstraction layer (Career Graph)
 - ❌ Requires careful design of graph structure to be genuinely useful
 
 #### Implementation Notes
+
 - The Career Compiler Service orchestrates the pipeline: Load → Validate → Normalize → Build Graph
 - Validation occurs during loading and after graph construction
 - The Career Graph is immutable once built (to ensure thread safety)
@@ -188,25 +210,31 @@ src/
 ### ADR 003: Generators as Infrastructure Concerns
 
 #### Status
+
 Accepted
 
 #### Context
+
 There was uncertainty about whether artifact generators (resume, portfolio, website, etc.) belong in the application or infrastructure layer. This impacted:
+
 - Where to place generator interfaces and implementations
 - How strict the dependency inversion principle should be
 - The conceptual grouping of output-generation concerns
 
 #### Decision
+
 All artifact generators belong to the **infrastructure layer** because:
+
 1. They depend on specific output technologies (Typst, HTML, JSON schema, etc.)
 2. They have framework-specific dependencies (Typst compiler, DOM manipulation libraries, etc.)
 3. They are concerned with external output formats and presentation concerns
 4. They vary based on deployment targets and output requirements
-5. They represent technical details of *how* to produce output, not *what* or *why*
+5. They represent technical details of _how_ to produce output, not _what_ or _why_
 
 The application layer depends only on the `IArtifactGenerator` interface, while concrete implementations live in infrastructure.
 
 #### Structure
+
 ```
 src/
 ├── application/
@@ -231,6 +259,7 @@ src/
 #### Consequences
 
 ##### Benefits
+
 - ✅ Maintains pure domain layer (zero knowledge of Typst/HTML/etc.)
 - ✅ Clear separation between application logic (what to generate) and infrastructure (how to generate)
 - ✅ Easy to swap rendering technologies without changing application code
@@ -239,11 +268,13 @@ src/
 - ✅ Makes it trivial to add new output formats (just add new infrastructure implementation)
 
 ##### Drawbacks
+
 - ❌ Slightly more indirection (application → interface → implementation)
 - ❌ Requires defining comprehensive generator interfaces upfront
 - ❌ Infrastructure layer may accumulate multiple technology-specific concerns
 
 #### Implementation Notes
+
 - IArtifactGenerator interface defines: `generate(careerGraph: CareerGraph, options: GenerateOptions): Promise<Artifact>`
 - Artifact object contains: { content: string|Buffer, type: string, metadata: {} }
 - Generator options allow customization (template selection, styling, etc.)
@@ -320,7 +351,8 @@ src/
 └─────────────────────────────────┘
 ```
 
-**Description**: 
+**Description**:
+
 - **CLI Container**: Handles command-line input/output and bootstrapping
 - **Application Container**: Contains use cases and application services (CareerCompilerService)
 - **Domain Container**: Pure business model with zero infrastructure dependencies
@@ -486,13 +518,14 @@ resume-compiler/
 ### Layer Explanations
 
 #### CLI Layer (`src/cli/`)
+
 - **Purpose**: Entry point for the application, handles user interaction
-- **Responsibilities**: 
+- **Responsibilities**:
   - Parse command-line arguments (using Commander.js)
   - Handle user input/output
   - Bootstrap the application (dependency injection)
   - Route commands to appropriate handlers
-- **Dependencies**: 
+- **Dependencies**:
   - Depends on: Application layer (specifically application contracts/services)
   - Depends on: Nothing else (no direct domain or infrastructure access)
 - **Contents**:
@@ -501,6 +534,7 @@ resume-compiler/
   - `handlers/`: Command handler implementations
 
 #### Application Layer (`src/application/`)
+
 - **Purpose**: Contains application-specific business rules and use cases
 - **Responsibilities**:
   - Orchestrate workflows (via services)
@@ -519,6 +553,7 @@ resume-compiler/
   - `validators/`: Application-level validation logic
 
 #### Domain Layer (`src/domain/`)
+
 - **Purpose**: Pure business model - contains the core career domain concepts
 - **Responsibilities**:
   - Represent core business concepts (Person, Experience, Education, Skill, etc.)
@@ -537,6 +572,7 @@ resume-compiler/
   - `factories/`: Factory methods for creating domain objects
 
 #### Infrastructure Layer (`src/infrastructure/`)
+
 - **Purpose**: Technical implementations of interfaces defined in inner layers
 - **Responsibilities**:
   - Implement I/O operations (file system, databases, APIs)
@@ -557,6 +593,7 @@ resume-compiler/
   - `logging/`: Logging implementation (winston, pino, etc.)
 
 #### Shared Layer (`src/shared/`) - USE SPARINGLY
+
 - **Purpose**: Truly cross-cutting concerns that don't fit in any specific layer
 - **Responsibilities**:
   - Hold constants, enums, and utilities used across ALL layers
@@ -571,6 +608,7 @@ resume-compiler/
   - **NOTE**: Avoid using this as a "dumping ground" - if it belongs in a specific layer, put it there
 
 #### Types Layer (`src/types/`)
+
 - **Purpose**: Shared TypeScript interfaces and types
 - **Responsibilities**:
   - Define interfaces/types that cross layer boundaries
@@ -584,9 +622,10 @@ resume-compiler/
   - Utility types (Pick, Omit, etc. extensions)
 
 ### Dependency Direction Summary
+
 ```
 Dependencies ONLY flow DOWNWARD:
- 
+
   ┌───────────┐
   │   CLI     │ ◄─────┐
   └───────────┘       │
@@ -616,12 +655,14 @@ Dependencies ONLY flow DOWNWARD:
 ```
 
 **Key Rules**:
+
 1. **NO UPWARD DEPENDENCIES** - Lower layers never depend on higher layers
 2. **NO LATERAL DEPENDENCIES WITHIN SAME LEVEL** - Prefer interfaces over direct implementation dependencies
 3. **SHARED/TYPES ARE SPECIAL** - Only these can be depended on by ANY layer
 4. **INTERFACES DEFINE CONTRACTS** - Application layer defines interfaces that infrastructure implements
 
 ### Folder Ownership Principles
+
 1. **Each folder owns its contents** - No leaking responsibilities
 2. **Interfaces live where they're USED** - Application/contracts/ contains I* interfaces
 3. **Implementations live where they BELONG** - Infrastructure/ contains concrete implementations
@@ -635,23 +676,24 @@ Dependencies ONLY flow DOWNWARD:
 
 ### Technology Stack Justifications
 
-| Technology | Purpose | Justification |
-|-----------|---------|---------------|
-| **Node.js 22 LTS** | Runtime | LTS ensures stability, wide ecosystem, good performance |
-| **TypeScript** | Language | Static typing catches errors early, improves maintainability, self-documenting |
-| **pnpm** | Package manager | Fast, efficient, deterministic, better than npm/yarn for monorepos |
-| **Commander.js** | CLI framework | Mature, well-maintained, minimal overhead, TypeScript definitions |
-| **gray-matter** | Front-matter parser | Standard for parsing YAML front matter from markdown, reliable |
-| **markdown-it** | Markdown parser | Extensible, secure, well-maintained, CommonMark compliant |
-| **Zod** | Validation | TypeScript-first schema validation with static type inference |
-| **Typst** | Typesetting | Modern alternative to LaTeX, beautiful typography, programmatic, good for programmatic PDF generation |
-| **Vitest** | Testing framework | Fast, modern, built-in TypeScript support, Vite-powered, excellent DX |
-| **ESLint** | Linting | Industry standard, highly configurable, catches code quality issues |
-| **Prettier** | Formatter | Opinionated formatter eliminates bikeshedding, consistent code style |
+| Technology         | Purpose             | Justification                                                                                         |
+| ------------------ | ------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Node.js 22 LTS** | Runtime             | LTS ensures stability, wide ecosystem, good performance                                               |
+| **TypeScript**     | Language            | Static typing catches errors early, improves maintainability, self-documenting                        |
+| **pnpm**           | Package manager     | Fast, efficient, deterministic, better than npm/yarn for monorepos                                    |
+| **Commander.js**   | CLI framework       | Mature, well-maintained, minimal overhead, TypeScript definitions                                     |
+| **gray-matter**    | Front-matter parser | Standard for parsing YAML front matter from markdown, reliable                                        |
+| **markdown-it**    | Markdown parser     | Extensible, secure, well-maintained, CommonMark compliant                                             |
+| **Zod**            | Validation          | TypeScript-first schema validation with static type inference                                         |
+| **Typst**          | Typesetting         | Modern alternative to LaTeX, beautiful typography, programmatic, good for programmatic PDF generation |
+| **Vitest**         | Testing framework   | Fast, modern, built-in TypeScript support, Vite-powered, excellent DX                                 |
+| **ESLint**         | Linting             | Industry standard, highly configurable, catches code quality issues                                   |
+| **Prettier**       | Formatter           | Opinionated formatter eliminates bikeshedding, consistent code style                                  |
 
 ### Architectural Constraints (from CLAUDE.md)
 
 #### Absolute Requirements
+
 1. **Domain Layer Independence**: Domain layer must have ZERO knowledge of:
    - Markdown parsing
    - Typst/HTML/JSON generation
@@ -671,7 +713,7 @@ Dependencies ONLY flow DOWNWARD:
    - **Interface Segregation**: Clients shouldn't depend on methods they don't use
    - **Dependency Inversion**: Depend on abstractions, not concretions
 
-4. **Explicit Dependencies**: 
+4. **Explicit Dependencies**:
    - No magic/service locators
    - All dependencies visible in constructors
    - No hidden global state
@@ -684,6 +726,7 @@ Dependencies ONLY flow DOWNWARD:
    - Well-documented public APIs
 
 ### Version 1 Scope Constraints
+
 - ** ONLY implements**: ATS Resume PDF generation from Markdown
 - ** EXCLUDES**: Portfolio, Website, LinkedIn, JSON Resume, Interview Generators (future)
 - ** BUT**: Architecture must make these trivial to add
@@ -694,22 +737,27 @@ Dependencies ONLY flow DOWNWARD:
 ### Quality Attributes
 
 #### Maintainability
+
 - Achieved through: Clear layer boundaries, explicit dependencies, small focused modules
 - Measured by: Average file size (<200 lines), dependency depth (<4), test coverage (>80%)
 
 #### Testability
+
 - Achieved through: Dependency injection, interface-based design, pure domain model
 - Enabled by: Unit testing domain in isolation, mocking infrastructure in application tests
 
 #### Extensibility
+
 - Achieved through: Well-defined interfaces, plugin-like architecture for loaders/generators
 - Demonstrated by: Adding new loader/generator requires only implementing interface + wiring
 
 #### Performance
+
 - Acceptable for CLI tool (<2s for typical resume)
 - Achieved through: Efficient algorithms, caching where appropriate, lazy loading
 
 #### Usability
+
 - Clear error messages with actionable guidance
 - Consistent CLI interface following POSIX/GNU conventions
 - Comprehensive help and documentation
@@ -732,31 +780,36 @@ Dependencies ONLY flow DOWNWARD:
 ## Implementation Roadmap (Post-Design Approval)
 
 ### Phase 1: Project Bootstrap
+
 - [ ] Initialize repository with TypeScript, ESLint, Prettier, Jest
 - [ ] Set up folder structure as specified
 - [ ] Create basic "Hello World" CLI command
 - [ ] Configure build/watch scripts
 
 ### Phase 2: Domain Layer
+
 - [ ] Define core career entities (Person, Experience, Education, Skill, etc.)
 - [ ] Implement Career Graph structure
 - [ ] Create domain validation logic
 - [ ] Write unit tests for domain model
 
 ### Phase 3: Application Layer Contracts
+
 - [ ] Define ICareerLoader interface
-- [ ] Define ICareerCompiler interface  
+- [ ] Define ICareerCompiler interface
 - [ ] Define IArtifactGenerator interface
 - [ ] Create DTOs for data transfer
 - [ ] Define application-specific error types
 
 ### Phase 4: Infrastructure Layer - Loaders
+
 - [ ] Implement MarkdownLoader (gray-matter + markdown-it)
 - [ ] Create file system abstraction
 - [ ] Add validation layer for loaded data
 - [ ] Write tests for loader
 
 ### Phase 5: Application Layer - Services
+
 - [ ] Implement CareerCompilerService (orchestrates pipeline)
 - [ ] Implement validation and normalization steps
 - [ ] Implement Career Graph builder
@@ -764,6 +817,7 @@ Dependencies ONLY flow DOWNWARD:
 - [ ] Write tests for application services
 
 ### Phase 6: Infrastructure Layer - Generators
+
 - [ ] Implement TypstResumeGenerator
 - [ ] Create basic resume template
 - [ ] Integrate with Typst compiler
@@ -771,6 +825,7 @@ Dependencies ONLY flow DOWNWARD:
 - [ ] Write tests for generator
 
 ### Phase 7: CLI Layer
+
 - [ ] Implement `career build` command
 - [ ] Add argument parsing (file path, language, output dir)
 - [ ] Implement dependency injection container (manual)
@@ -778,6 +833,7 @@ Dependencies ONLY flow DOWNWARD:
 - [ ] Write end-to-end tests
 
 ### Phase 8: Documentation and Release
+
 - [ ] Create user documentation (README, getting started)
 - [ ] Create API documentation (typedoc)
 - [ ] Update architecture decision records
@@ -792,7 +848,8 @@ This document has been reviewed and approved by the technical leadership team.
 
 **Approved By**: [Technical Lead Name]  
 **Date**: 2026-07-02  
-**Version**: 1.0.0  
+**Version**: 1.0.0
 
 ---
-*This document captures the architectural decisions for the Career Compiler project. It serves as the reference implementation guide for all developers working on this project.*
+
+_This document captures the architectural decisions for the Career Compiler project. It serves as the reference implementation guide for all developers working on this project._

@@ -4,6 +4,10 @@
   "description": "Professional Knowledge Platform for compiling career artifacts from a unified knowledge base",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "type": "module",
+  "bin": {
+    "career": "./dist/cli/index.js"
+  },
   "files": [
     "dist/"
   ],
@@ -11,7 +15,7 @@
     "build": "tsc",
     "test": "vitest run",
     "dev": "tsc --watch",
-    "lint": "eslint src --ext .ts",
+    "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "prepare": "husky install"
   },
@@ -25,10 +29,24 @@
   ],
   "author": "",
   "license": "MIT",
-  "devEngines": {
-    "node": ">=20.0.0"
-  },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.0",
+    "@typescript-eslint/eslint-plugin": "8.62.1",
+    "@typescript-eslint/parser": "8.62.1",
+    "eslint": "10.6.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-prettier": "5.5.6",
+    "husky": "9.1.7",
+    "lint-staged": "17.0.8",
+    "prettier": "3.9.4",
+    "typescript": "6.0.3",
+    "vitest": "4.1.9",
+    "@vitest/coverage-v8": "4.1.9"
   }
 }
