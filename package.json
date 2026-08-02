@@ -6,13 +6,13 @@
   "types": "./dist/index.d.ts",
   "type": "module",
   "bin": {
-    "career": "./dist/cli/index.js"
+    "resume": "./dist/cli/index.js"
   },
   "files": [
     "dist/"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/fix-esm-extensions.mjs",
     "test": "vitest run",
     "dev": "tsc --watch",
     "lint": "eslint .",

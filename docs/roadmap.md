@@ -5,6 +5,9 @@
 - RFC-001 Bootstrap
 - RFC-002 Markdown Parser
 - RFC-003 HTML Renderer
+- RFC-004 Validator
+- RFC-005 Compiler Pipeline
+- RFC-007 CLI
 
 ## En progreso
 
@@ -12,14 +15,12 @@
 
 ## Pendiente
 
-- RFC-004 Validator
+- RFC-006 Cleanup (eliminar implementaciones obsoletas: `src/compiler/compiler.ts`, `src/compiler/validator/`)
 
-- RFC-005 CLI
+- RFC-008 Themes
 
-- RFC-006 Themes
+- RFC-009 PDF Generator
 
-- RFC-007 PDF Generator
+- RFC-010 Templates
 
-- RFC-008 Templates
-
-- RFC-009 Release v1
+- RFC-011 Release v1

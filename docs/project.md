@@ -12,7 +12,7 @@ Convierte un Resume escrito en Markdown hacia múltiples formatos de salida.
 
 RFC Activo:
 
-RFC-003
+RFC-007
 
 Estado:
 
@@ -26,9 +26,9 @@ Toda IA debe leer estos documentos antes de modificar código.
 
 1. docs/ai-context.md
 2. docs/roadmap.md
-3. docs/architecture.md
+3. docs/arquitecture.md
 4. docs/decisions.md
-5. rfcs/RFC-003/README.md
+5. rfcs/RFC-005/README.md
 
 ---
 
@@ -59,6 +59,19 @@ HTML
 ↓
 
 PDF
+
+---
+
+# ResumeCompiler (RFC-005)
+
+El flujo anterior ya está conectado end-to-end mediante `ResumeCompiler`:
+
+```ts
+const compiler = new ResumeCompiler();
+const html = compiler.compile(markdown);
+```
+
+Lanza `ValidationException` (con el `ValidationResult` completo) si el Resume es inválido.
 
 ---
 

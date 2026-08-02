@@ -23,6 +23,12 @@ RFC-002 ✅ Markdown Parser
 
 RFC-003 ✅ HTML Renderer
 
+RFC-004 ✅ Resume Validator
+
+RFC-005 ✅ Compiler Pipeline (ResumeCompiler)
+
+RFC-007 ✅ CLI (`resume compile <file> [-o output.html]`)
+
 ---
 
 ## Arquitectura

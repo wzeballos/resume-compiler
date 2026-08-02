@@ -1,40 +1,64 @@
 #!/usr/bin/env node
 
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { Command } from "commander";
+import { ResumeCompiler } from "../compiler/ResumeCompiler";
+import { ValidationException } from "../errors/ValidationException";
 
-const program = new Command();
+export interface CompileOptions {
+  output?: string;
+}
+
+export function runCompile(file: string, options: CompileOptions = {}): void {
+  let markdown: string;
+
+  try {
+    markdown = readFileSync(file, "utf-8");
+  } catch {
+    console.error(`File not found: ${file}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  try {
+    const html = new ResumeCompiler().compile(markdown);
+
+    if (options.output) {
+      writeFileSync(options.output, html, "utf-8");
+    } else {
+      console.log(html);
+    }
+  } catch (error) {
+    if (error instanceof ValidationException) {
+      console.error("Resume validation failed:");
+      for (const validationError of error.validationResult.errors) {
+        console.error(
+          `  [${validationError.code}] ${validationError.field}: ${validationError.message}`
+        );
+      }
+      process.exitCode = 1;
+      return;
+    }
+    throw error;
+  }
+}
+
+export const program = new Command();
+
+program.name("resume").description("Resume Compiler CLI").version("1.0.0");
 
 program
-  .name("career")
-  .version("1.0.0")
-  .description("Professional Knowledge Platform for compiling career artifacts")
-  // For now, just show the required message when any command is run
-  .action(() => {
-    console.log("------------------------------------------------");
-    console.log("Career Compiler v0.1.0");
-    console.log("Architecture Ready.");
-    console.log("------------------------------------------------");
-  })
+  .command("compile <file>")
+  .description("Compile a markdown resume into HTML")
+  .option("-o, --output <file>", "Write the HTML output to a file instead of stdout")
+  .action((file: string, options: CompileOptions) => {
+    runCompile(file, options);
+  });
 
-  // Handle case when no command is provided
-  .on("--help", () => {
-    console.log("Usage: career [options]");
-    console.log("");
-    console.log("Options:");
-    console.log("  -V, --version   output the version number");
-    console.log("  -h, --help      display help for command");
-    console.log("");
-    console.log("Examples:");
-    console.log("  career          Show welcome message");
-    console.log("  career --help   Display help");
-  })
+const isMainModule =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
-  .parse(process.argv);
-
-// If no arguments provided, show the message
-if (process.argv.length <= 2) {
-  console.log("------------------------------------------------");
-  console.log("Career Compiler v0.1.0");
-  console.log("Architecture Ready.");
-  console.log("------------------------------------------------");
+if (isMainModule) {
+  program.parse(process.argv);
 }
