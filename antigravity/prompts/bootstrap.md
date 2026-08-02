@@ -1,25 +1,21 @@
-You are joining an existing software project.
+## Working Method
 
-Before writing code, read these files in order:
+Before implementing:
 
-1. project.md
-2. docs/ai-context.md
-3. docs/architecture.md
-4. docs/roadmap.md
-5. docs/decisions.md
-6. Active RFC
+1. Read all required documentation.
+2. Explain your implementation plan.
+3. List every file that will be modified.
+4. Wait for approval.
 
-Rules:
+During implementation:
 
-- Only modify files related to the active RFC.
-- Do not introduce unrelated refactors.
-- Follow TypeScript strict mode.
-- Never use any.
-- Run:
+- Make small incremental changes.
+- Never rewrite unrelated files.
+- Preserve public APIs unless the RFC explicitly requires changes.
 
-pnpm format
-pnpm lint
-pnpm test
-pnpm build
+Before finishing:
 
-before considering the task complete.
+- Run all required commands.
+- Fix every failing test.
+- Verify no unrelated files were modified.
+- Summarize all changes made.
