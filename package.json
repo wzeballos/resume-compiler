@@ -1,5 +1,5 @@
 {
-  "name": "career-compiler",
+  "name": "resume-compiler",
   "version": "1.0.0",
   "description": "Professional Knowledge Platform for compiling career artifacts from a unified knowledge base",
   "main": "./dist/index.js",
@@ -35,6 +35,7 @@
   "dependencies": {
     "commander": "^12.1.0",
     "gray-matter": "^4.0.3",
+    "playwright": "^1.62.1",
     "remark": "^15.0.1",
     "unist-util-visit": "^5.1.0"
   },

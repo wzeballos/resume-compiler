@@ -29,6 +29,10 @@ RFC-005 ✅ Compiler Pipeline (ResumeCompiler)
 
 RFC-007 ✅ CLI (`resume compile <file> [-o output.html]`)
 
+RFC-008 ✅ PDF Exporter (`PdfExporter` / `PlaywrightPdfExporter`, HTML → PDF)
+
+RFC-009 ✅ Template System (`Template` / `ModernTemplate`, `HtmlRenderer` delega el layout)
+
 ---
 
 ## Arquitectura
