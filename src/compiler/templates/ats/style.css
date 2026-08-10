@@ -1,0 +1,10 @@
+body {
+  font-family: Arial, sans-serif;
+  color: #000;
+  max-width: 100%;
+}
+
+@page {
+  size: A4;
+  margin: 20mm 15mm;
+}

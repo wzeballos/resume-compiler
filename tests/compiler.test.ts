@@ -1,7 +1,9 @@
 import { ResumeCompiler } from "../src/compiler/ResumeCompiler";
 import { ValidationException } from "../src/errors/ValidationException";
+import { UnknownTemplateException } from "../src/errors/UnknownTemplateException";
 import { ResumeValidator } from "../src/validator/ResumeValidator";
 import { HtmlRenderer } from "../src/compiler/renderers/HtmlRenderer";
+import { TemplateFactory } from "../src/compiler/templates/TemplateFactory";
 import * as markdownParserModule from "../src/compiler/parser/markdownParser";
 
 const validMarkdown = `---
@@ -85,5 +87,25 @@ describe("ResumeCompiler", () => {
       expect(exception.validationResult.valid).toBe(false);
       expect(exception.validationResult.errors.length).toBeGreaterThan(0);
     }
+  });
+
+  it('uses the "modern" template by default', () => {
+    const createSpy = vi.spyOn(TemplateFactory, "create");
+
+    new ResumeCompiler();
+
+    expect(createSpy).toHaveBeenCalledWith("modern");
+  });
+
+  it("uses the template name passed to its constructor", () => {
+    const createSpy = vi.spyOn(TemplateFactory, "create");
+
+    new ResumeCompiler("modern");
+
+    expect(createSpy).toHaveBeenCalledWith("modern");
+  });
+
+  it("throws UnknownTemplateException for an unknown template name", () => {
+    expect(() => new ResumeCompiler("nonexistent")).toThrow(UnknownTemplateException);
   });
 });

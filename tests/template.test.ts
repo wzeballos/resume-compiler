@@ -1,4 +1,4 @@
-import { ModernTemplate } from "../src/compiler/templates/ModernTemplate";
+import { ModernTemplate } from "../src/compiler/templates/modern";
 import { HtmlRenderer } from "../src/compiler/renderers/HtmlRenderer";
 import { Resume } from "../src/models/resume";
 

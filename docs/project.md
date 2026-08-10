@@ -12,7 +12,7 @@ Convierte un Resume escrito en Markdown hacia múltiples formatos de salida.
 
 RFC Activo:
 
-RFC-009
+RFC-014
 
 Estado:
 

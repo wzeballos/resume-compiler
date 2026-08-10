@@ -5,9 +5,13 @@ import { pathToFileURL } from "node:url";
 import { Command } from "commander";
 import { ResumeCompiler } from "../compiler/ResumeCompiler";
 import { ValidationException } from "../errors/ValidationException";
+import { UnknownTemplateException } from "../errors/UnknownTemplateException";
+import { UnknownProfileException } from "../errors/UnknownProfileException";
 
 export interface CompileOptions {
   output?: string;
+  template?: string;
+  profile?: string;
 }
 
 export function runCompile(file: string, options: CompileOptions = {}): void {
@@ -22,7 +26,9 @@ export function runCompile(file: string, options: CompileOptions = {}): void {
   }
 
   try {
-    const html = new ResumeCompiler().compile(markdown);
+    const html = new ResumeCompiler(options.template ?? "modern", options.profile ?? "ats").compile(
+      markdown
+    );
 
     if (options.output) {
       writeFileSync(options.output, html, "utf-8");
@@ -40,6 +46,16 @@ export function runCompile(file: string, options: CompileOptions = {}): void {
       process.exitCode = 1;
       return;
     }
+    if (error instanceof UnknownTemplateException) {
+      console.error(error.message);
+      process.exitCode = 1;
+      return;
+    }
+    if (error instanceof UnknownProfileException) {
+      console.error(error.message);
+      process.exitCode = 1;
+      return;
+    }
     throw error;
   }
 }
@@ -52,6 +68,8 @@ program
   .command("compile <file>")
   .description("Compile a markdown resume into HTML")
   .option("-o, --output <file>", "Write the HTML output to a file instead of stdout")
+  .option("-t, --template <name>", "Template to use when rendering the resume", "modern")
+  .option("-p, --profile <name>", "Optimization profile to apply to the resume", "ats")
   .action((file: string, options: CompileOptions) => {
     runCompile(file, options);
   });

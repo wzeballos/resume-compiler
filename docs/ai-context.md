@@ -33,6 +33,16 @@ RFC-008 ✅ PDF Exporter (`PdfExporter` / `PlaywrightPdfExporter`, HTML → PDF)
 
 RFC-009 ✅ Template System (`Template` / `ModernTemplate`, `HtmlRenderer` delega el layout)
 
+RFC-010 ✅ Modular Template Architecture (`ModernTemplate` reorganizado como módulo autocontenido en `templates/modern/`)
+
+RFC-011 ✅ Template Selection (`TemplateFactory`, `ResumeCompiler`/CLI aceptan `--template`, `UnknownTemplateException`)
+
+RFC-012 ✅ Template Assets (convención `assets/` por template para recursos futuros)
+
+RFC-013 ✅ ATS Template (`AtsTemplate`, registrado en `TemplateFactory` como `"ats"`)
+
+RFC-014 ✅ Resume Optimization Profiles (`OptimizationProfile`, `ProfileFactory`, `ResumeCompiler`/CLI aceptan `--profile`, sin reglas todavía)
+
 ---
 
 ## Arquitectura

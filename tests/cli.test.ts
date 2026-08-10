@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runCompile } from "../src/cli/index";
+import { runCompile, program } from "../src/cli/index";
 import { ResumeCompiler } from "../src/compiler/ResumeCompiler";
 
 const validMarkdown = `---
@@ -88,5 +88,37 @@ describe("CLI", () => {
 
     expect(compileSpy).toHaveBeenCalledTimes(1);
     expect(compileSpy).toHaveBeenCalledWith(validMarkdown);
+  });
+
+  it("registers a --template option on the compile command", () => {
+    const compileCommand = program.commands.find(command => command.name() === "compile");
+
+    const templateOption = compileCommand?.options.find(option =>
+      option.long ? option.long === "--template" : false
+    );
+
+    expect(templateOption).toBeDefined();
+  });
+
+  it("compiles successfully when --template modern is given", () => {
+    const file = join(dir, "resume.md");
+    writeFileSync(file, validMarkdown, "utf-8");
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    runCompile(file, { template: "modern" });
+
+    expect(logSpy).toHaveBeenCalledTimes(1);
+    expect(logSpy.mock.calls[0][0]).toContain("<h1>John Doe</h1>");
+  });
+
+  it("shows a friendly message when the template does not exist", () => {
+    const file = join(dir, "resume.md");
+    writeFileSync(file, validMarkdown, "utf-8");
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    runCompile(file, { template: "nonexistent" });
+
+    expect(process.exitCode).toBe(1);
+    expect(errorSpy).toHaveBeenCalled();
   });
 });
